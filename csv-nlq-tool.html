@@ -417,25 +417,81 @@
             gap: 1rem;
         }
 
+        /* Loading spinner animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--border-light);
+            border-top-color: var(--border-focus);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            vertical-align: middle;
+            margin-left: 0.5rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Export button styling */
+        .export-button {
+            background: var(--bg-accent);
+            color: var(--text-white);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 1rem;
+        }
+
+        .export-button:hover {
+            transform: translateY(-2px);
+        }
+
+        .export-button:disabled {
+            background: var(--border-medium);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Security warning styling */
+        .security-warning {
+            background: var(--info-bg);
+            border-left: 4px solid var(--info-border);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .security-warning p {
+            color: var(--info-text);
+            margin: 0;
+            font-size: 0.95rem;
+        }
+
         /* Responsive design for mobile devices */
         @media (max-width: 768px) {
             .grid-2 {
                 grid-template-columns: 1fr;
             }
-            
+
             .query-input {
                 flex-direction: column;
             }
-            
+
             .theme-toggle {
                 position: static;
                 margin: 1rem auto 0;
             }
-            
+
             .header {
                 padding: 1.5rem;
             }
-            
+
             .header h1 {
                 font-size: 2rem;
             }
@@ -491,6 +547,10 @@
                     <div class="form-group" id="customModelGroup" style="display: none;">
                         <label for="customModel">Custom Model Name:</label>
                         <input type="text" id="customModel" placeholder="model-name">
+                    </div>
+                    <!-- Security warning about API key storage -->
+                    <div class="security-warning">
+                        <p>⚠️ <strong>Security Notice:</strong> API keys are stored locally in your browser's localStorage. Never use this tool on shared computers with sensitive API keys. Your data and queries are processed client-side and only sent to the configured API endpoint.</p>
                     </div>
                 </div>
             </div>
@@ -568,7 +628,8 @@
                 // Initialize application state
                 this.csvData = null;        // Stores parsed CSV data
                 this.schema = null;         // Stores data schema information
-                
+                this.lastQueryResults = null; // Stores last query results for export
+
                 // Set up event listeners and initialize components
                 this.initializeEventListeners();
                 this.initializeTheme();
@@ -1291,8 +1352,12 @@ SQL Query:`;
                 if (!data || data.length === 0) {
                     const results = document.getElementById('results');
                     results.innerHTML += '<p>No results found.</p>';
+                    this.lastQueryResults = null;
                     return;
                 }
+
+                // Store results for export
+                this.lastQueryResults = data;
 
                 const columns = Object.keys(data[0]);
                 const table = `
@@ -1314,10 +1379,45 @@ SQL Query:`;
                         </table>
                     </div>
                     ${data.length > 100 ? `<p><em>Showing first 100 rows of ${data.length} total results.</em></p>` : ''}
+                    <button class="export-button" id="exportButton">📥 Export Results as CSV</button>
                 `;
 
                 const results = document.getElementById('results');
                 results.innerHTML += table;
+
+                // Add event listener for export button
+                document.getElementById('exportButton').addEventListener('click', () => this.exportResults());
+            }
+
+            /**
+             * Export query results to CSV file
+             */
+            exportResults() {
+                if (!this.lastQueryResults || this.lastQueryResults.length === 0) {
+                    this.showStatus('No results to export.', 'error');
+                    return;
+                }
+
+                try {
+                    // Use PapaParse to convert JSON to CSV
+                    const csv = Papa.unparse(this.lastQueryResults);
+
+                    // Create blob and download
+                    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = `query-results-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.csv`;
+                    link.style.display = 'none';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(url);
+
+                    this.showStatus(`✅ Exported ${this.lastQueryResults.length} rows to CSV`, 'success');
+                } catch (error) {
+                    this.showStatus('❌ Error exporting results: ' + error.message, 'error');
+                }
             }
 
             /**
@@ -1346,7 +1446,11 @@ SQL Query:`;
             setQueryButtonState(enabled) {
                 const button = document.getElementById('queryButton');
                 button.disabled = !enabled;
-                button.textContent = enabled ? 'Query' : 'Processing...';
+                if (enabled) {
+                    button.innerHTML = 'Query';
+                } else {
+                    button.innerHTML = 'Processing<span class="loading"></span>';
+                }
             }
         }
 
