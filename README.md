@@ -11,11 +11,14 @@ A web-based tool that allows you to upload CSV files and query them using natura
 - **🤖 Natural Language Queries**: Ask questions in plain English
 - **🔍 AI-Powered SQL Generation**: Automatic conversion from natural language to SQL
 - **📊 Interactive Results**: View query results in formatted tables
+- **📥 CSV Export**: Export query results to CSV files with one click
 - **🌙 Dark/Light Theme**: Toggle between themes with persistent settings
 - **⚙️ Flexible API Configuration**: Support for multiple AI models and endpoints
+- **🔐 Security Notice**: Clear warnings about API key storage and data privacy
 - **📋 Collapsible Sections**: Organized UI with expandable/collapsible sections
 - **💾 Persistent Settings**: Saves your preferences and API configuration
 - **📱 Responsive Design**: Works on desktop and mobile devices
+- **⏳ Loading Indicators**: Visual feedback during query processing
 
 ## Demo
 
@@ -39,6 +42,22 @@ Once you've uploaded a CSV file, you can ask questions like:
 - "Find all customers from the East region"
 - "Show total revenue by month"
 - "Which salesperson has the highest total sales?"
+
+## Exporting Results
+
+After running a query, you can export the results to a CSV file:
+
+1. Execute a query to generate results
+2. Click the **"📥 Export Results as CSV"** button below the results table
+3. The file will be downloaded with a timestamp (e.g., `query-results-2024-10-24T14-30-45.csv`)
+4. All rows are exported (not just the displayed 100 rows)
+
+## Security & Privacy
+
+- **API Keys**: Your API keys are stored in your browser's localStorage. They never leave your device except when making API calls to your configured endpoint.
+- **Data Processing**: All CSV processing happens client-side in your browser. Your data is not uploaded to any server.
+- **Shared Computers**: Never use this tool on shared or public computers with sensitive API keys.
+- **API Calls**: Natural language queries are sent to your configured AI endpoint to generate SQL. The SQL executes locally.
 
 ## API Configuration
 
